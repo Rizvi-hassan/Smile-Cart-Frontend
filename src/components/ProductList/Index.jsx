@@ -5,6 +5,7 @@ import productsApi from "apis/products";
 
 // import Header from "./commons/Header";
 // import PageLoader from "./commons/PageLoader";
+import useDebounce from "hooks/useDebounce";
 import { Search } from "neetoicons";
 import { Input, NoData } from "neetoui";
 import { isEmpty } from "ramda";
@@ -17,10 +18,13 @@ const Home = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [products, setProducts] = useState({});
   const [searchKey, setSearchKey] = useState("");
+  const debouncedSearchKey = useDebounce(searchKey);
 
   const fetchProducts = async () => {
     try {
-      const { products } = await productsApi.fetch({ searchTerm: searchKey });
+      const { products } = await productsApi.fetch({
+        searchTerm: debouncedSearchKey,
+      });
       // console.log(products);
       setProducts(products);
     } catch (error) {
@@ -32,7 +36,7 @@ const Home = () => {
 
   useEffect(() => {
     fetchProducts();
-  }, [searchKey]);
+  }, [debouncedSearchKey]);
 
   if (isLoading) {
     return <PageLoader />;
