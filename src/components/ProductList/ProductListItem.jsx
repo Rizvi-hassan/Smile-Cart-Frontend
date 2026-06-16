@@ -1,17 +1,10 @@
-import AddToCart from "components/AddToCart";
+import AddToCart from "components/commons/AddToCart";
 import { buildUrl } from "components/utils/url";
 import { Typography } from "neetoui";
 import { Link } from "react-router-dom";
 import routes from "routes";
 
-const productListItem = ({
-  imageUrl,
-  name,
-  offerPrice,
-  slug,
-  isInCart,
-  toggleIsInCart,
-}) => (
+const productListItem = ({ imageUrl, name, offerPrice, slug }) => (
   <Link
     className="neeto-ui-border-black neeto-ui-rounded-xl flex w-48 flex-col items-center justify-between border p-4"
     to={buildUrl(routes.products.show, { slug })}
@@ -21,7 +14,7 @@ const productListItem = ({
       {name}
     </Typography>
     <Typography>${offerPrice}</Typography>
-    <AddToCart {...{ isInCart, toggleIsInCart }} />
+    <AddToCart {...{ slug }} />
   </Link>
 );
 

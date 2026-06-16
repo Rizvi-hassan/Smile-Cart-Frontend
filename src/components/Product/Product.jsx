@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 
 import productsApi from "apis/products";
+import AddToCart from "components/commons/AddToCart";
 import { Typography } from "neetoui";
 import { append, isNotNil } from "ramda";
 import { useParams } from "react-router-dom";
 
-import { Header, PageNotFound, PageLoader } from "./commons";
-import Carousel from "./Product/Carousel";
+import Carousel from "./Carousel";
+
+import { Header, PageNotFound, PageLoader } from "../commons";
 
 const Product = () => {
   const [product, setProduct] = useState({});
@@ -63,6 +65,7 @@ const Product = () => {
           <Typography className="font-semibold text-green-600">
             {discountPercentage}% off
           </Typography>
+          <AddToCart {...{ slug }} />
         </div>
       </div>
     </div>
