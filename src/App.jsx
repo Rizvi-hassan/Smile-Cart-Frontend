@@ -3,7 +3,7 @@ import { NavLink, Route, Switch, Redirect } from "react-router-dom";
 
 import "./App.css";
 
-import ProductList from "components/ProductList";
+import ProductList from "components/ProductList/Index";
 import Product from "components/Product";
 import PageNotFound from "components/commons/PageNotFound";
 import routes from "routes";
