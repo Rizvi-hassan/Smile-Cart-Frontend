@@ -1,10 +1,6 @@
 import axios from "axios";
 
-const show = () => {
-  axios.get(
-    "https://smile-cart-backend-staging.neetodeployapp.com/products/infinix-inbook-2"
-  );
-};
+const show = async () => axios.get("products/infinix-inbook-2");
 
 const productsApi = { show };
 
