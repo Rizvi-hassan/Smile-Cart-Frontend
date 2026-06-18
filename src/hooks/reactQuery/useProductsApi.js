@@ -13,5 +13,6 @@ export const useFetchProducts = params =>
   useQuery({
     queryKey: [QUERY_KEYS.PRODUCTS, params],
     queryFn: () => productsApi.fetch(params),
+    keepPreviousData: true,
     // enabled: !!params.searchTerm,   -> it will make the fetch query only when the search param is there
   });

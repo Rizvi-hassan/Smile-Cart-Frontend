@@ -3,9 +3,10 @@ import { useState } from "react";
 import { useFetchProducts } from "hooks/reactQuery/useProductsApi";
 import useDebounce from "hooks/useDebounce";
 import { Search } from "neetoicons";
-import { Input, NoData } from "neetoui";
+import { Input, NoData, Pagination } from "neetoui";
 import { isEmpty, without } from "ramda";
 
+import { DEFAULT_PAGE_INDEX, DEFAULT_PAGE_SIZE } from "./constants";
 import ProductListItem from "./ProductListItem";
 
 import { Header, PageLoader } from "../commons";
@@ -16,6 +17,7 @@ const Home = () => {
   const [searchKey, setSearchKey] = useState("");
   const [cartItems, setCartItems] = useState([]);
   const debouncedSearchKey = useDebounce(searchKey);
+  const [currentPage, setCurrentPage] = useState(DEFAULT_PAGE_INDEX);
 
   // const fetchProducts = async () => {
   //   try {
@@ -39,9 +41,14 @@ const Home = () => {
     );
   };
 
-  const { data: { products = [] } = {}, isLoading } = useFetchProducts({
+  const productParams = {
     searchTerm: debouncedSearchKey,
-  });
+    page: currentPage,
+    pageSize: DEFAULT_PAGE_SIZE,
+  };
+
+  const { data: { products = [], totalProductsCount } = {}, isLoading } =
+    useFetchProducts(productParams);
 
   // useEffect(() => {
   //   fetchProducts();
@@ -64,7 +71,10 @@ const Home = () => {
             prefix={<Search />}
             type="search"
             value={searchKey}
-            onChange={event => setSearchKey(event.target.value)}
+            onChange={event => {
+              setSearchKey(event.target.value);
+              setCurrentPage(DEFAULT_PAGE_INDEX);
+            }}
           />
         }
       />
@@ -82,6 +92,14 @@ const Home = () => {
           ))}
         </div>
       )}
+      <div className="mb-10 self-end pb-5">
+        <Pagination
+          count={totalProductsCount}
+          navigate={page => setCurrentPage(page)}
+          pageNo={currentPage || DEFAULT_PAGE_INDEX}
+          pageSize={DEFAULT_PAGE_SIZE}
+        />
+      </div>
     </div>
   );
 };
