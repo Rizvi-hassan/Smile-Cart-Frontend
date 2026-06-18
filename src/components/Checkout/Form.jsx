@@ -29,7 +29,9 @@ const Form = () => {
 
   return (
     <>
-      <Typography>{t("contact")}</Typography>
+      <Typography className="pt-5" style="h3" weight="semibold">
+        {t("contact")}
+      </Typography>
       <Input
         required
         label={t("email")}

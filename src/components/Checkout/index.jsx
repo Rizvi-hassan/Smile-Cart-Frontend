@@ -1,12 +1,19 @@
+import { useRef, useState } from "react";
+
 import { PageLoader } from "components/commons";
 import withTitle from "components/utils/withTitle";
-import { useFetchCountries } from "hooks/reactQuery/useCheckoutApi";
+import {
+  useCreateOrder,
+  useFetchCountries,
+} from "hooks/reactQuery/useCheckoutApi";
 import { LeftArrow } from "neetoicons";
-import { Typography } from "neetoui";
+import { Button, Typography } from "neetoui";
 import { Form as NeetoUIForm } from "neetoui/formik";
 import { useTranslation } from "react-i18next";
 import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
+import routes from "routes";
 import i18n from "src/common/i18n";
+import useCartItemsStore from "stores/useCartItemsStore";
 
 import {
   CHECKOUT_FORM_INITIAL_VALUES,
@@ -16,13 +23,45 @@ import Form from "./Form";
 
 const Checkout = () => {
   const { t } = useTranslation();
+  const [isSubmitDisabled, setIsSubmitDisabled] = useState(false);
+
+  const { mutate: createOrder } = useCreateOrder();
 
   const history = useHistory();
-
   const { isLoading } = useFetchCountries();
 
+  const timerRef = useRef(null);
+  const clearCart = useCartItemsStore(state => state.clearCart);
+
+  const redirectToHome = () => {
+    timerRef.current = setTimeout(() => {
+      history.push(routes.root);
+      clearCart();
+    }, 1500);
+  };
+
   const handleRedirect = () => {
-    history.goBack();
+    if (timerRef.current) {
+      history.push(routes.root);
+      clearCart();
+      clearTimeout(timerRef.current);
+    } else {
+      history.goBack();
+    }
+  };
+
+  const handleSubmit = values => {
+    setIsSubmitDisabled(true);
+
+    createOrder(
+      { payload: values },
+      {
+        onSuccess: () => {
+          redirectToHome();
+        },
+        onError: () => setIsSubmitDisabled(false),
+      }
+    );
   };
 
   if (isLoading) return <PageLoader />;
@@ -33,6 +72,7 @@ const Checkout = () => {
       formikProps={{
         initialValues: CHECKOUT_FORM_INITIAL_VALUES,
         validationSchema: CHECKOUT_FORM_VALIDATION_SCHEMA,
+        onSubmit: handleSubmit,
       }}
     >
       <div className="flex space-x-4">
@@ -58,6 +98,14 @@ const Checkout = () => {
         </div>
         <div className="neeto-ui-bg-gray-300 h-screen w-1/2 pt-10">
           {/* Items added to cart will be displayed here  */}
+          <div className="mx-auto flex justify-center">
+            <Button
+              className="bg-neutral-800 w-1/3 justify-center"
+              disabled={isSubmitDisabled}
+              label={t("confirmOrder")}
+              type="submit"
+            />
+          </div>
         </div>
       </div>
     </NeetoUIForm>
