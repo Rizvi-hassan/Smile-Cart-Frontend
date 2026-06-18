@@ -9,6 +9,7 @@ import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
 import i18n from "src/common/i18n";
 
 import { CHECKOUT_FORM_INITIAL_VALUES } from "./constants";
+import Form from "./Form";
 
 const Checkout = () => {
   const { t } = useTranslation();
@@ -27,7 +28,7 @@ const Checkout = () => {
     <NeetoUIForm
       formProps={{ noValidate: true }}
       formikProps={{
-        initialValue: CHECKOUT_FORM_INITIAL_VALUES,
+        initialValues: CHECKOUT_FORM_INITIAL_VALUES,
       }}
     >
       <div className="flex space-x-4">
@@ -48,7 +49,7 @@ const Checkout = () => {
             </Typography>
           </div>
           <div className="mt-8 space-y-4">
-            {/* Form will be displayed here  */}
+            <Form />
           </div>
         </div>
         <div className="neeto-ui-bg-gray-300 h-screen w-1/2 pt-10">
