@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
-import productsApi from "apis/products";
+import { useFetchProducts } from "hooks/reactQuery/useProductsApi";
 import useDebounce from "hooks/useDebounce";
 import { Search } from "neetoicons";
 import { Input, NoData } from "neetoui";
@@ -11,25 +11,25 @@ import ProductListItem from "./ProductListItem";
 import { Header, PageLoader } from "../commons";
 
 const Home = () => {
-  const [isLoading, setIsLoading] = useState(true);
-  const [products, setProducts] = useState({});
+  // const [isLoading, setIsLoading] = useState(true);
+  // const [products, setProducts] = useState({});
   const [searchKey, setSearchKey] = useState("");
   const [cartItems, setCartItems] = useState([]);
   const debouncedSearchKey = useDebounce(searchKey);
 
-  const fetchProducts = async () => {
-    try {
-      const { products } = await productsApi.fetch({
-        searchTerm: debouncedSearchKey,
-      });
-      // console.log(products);
-      setProducts(products);
-    } catch (error) {
-      console.log("An error occurred:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  // const fetchProducts = async () => {
+  //   try {
+  //     const { products } = await productsApi.fetch({
+  //       searchTerm: debouncedSearchKey,
+  //     });
+  //     // console.log(products);
+  //     setProducts(products);
+  //   } catch (error) {
+  //     console.log("An error occurred:", error);
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
 
   const toggleIsInCart = slug => {
     setCartItems(prevCartItems =>
@@ -39,9 +39,13 @@ const Home = () => {
     );
   };
 
-  useEffect(() => {
-    fetchProducts();
-  }, [debouncedSearchKey]);
+  const { data: { products = [] } = {}, isLoading } = useFetchProducts({
+    searchTerm: debouncedSearchKey,
+  });
+
+  // useEffect(() => {
+  //   fetchProducts();
+  // }, [debouncedSearchKey]);
 
   if (isLoading) {
     return <PageLoader />;

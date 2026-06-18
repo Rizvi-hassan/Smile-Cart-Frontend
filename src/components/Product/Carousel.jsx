@@ -1,12 +1,21 @@
 import { useEffect, useRef, useState } from "react";
 
+import { useShowProduct } from "hooks/reactQuery/useProductsApi";
 import { Left, Right } from "neetoicons";
 import { Button } from "neetoui";
+import { append } from "ramda";
+import { useParams } from "react-router-dom";
 
 // eslint-disable-next-line arrow-body-style
-const Carousel = ({ imageUrls, title }) => {
+const Carousel = () => {
+  const { slug } = useParams();
+
   const [currentIndex, setCurrentIndex] = useState(0);
   const intervalRef = useRef(null);
+
+  const { data: { imageUrl, imageUrls: partialImageUrls, title } = {} } =
+    useShowProduct(slug);
+  const imageUrls = append(imageUrl, partialImageUrls);
 
   useEffect(() => {
     intervalRef.current = setInterval(handleNext, 3000);
