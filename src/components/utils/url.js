@@ -11,6 +11,7 @@ export const buildUrl = (route, params) => {
   });
 
   const queryParams = pipe(omit(placeHolders), keysToSnakeCase)(params);
+  const queryString = new URLSearchParams(queryParams).toString();
 
-  return isEmpty(queryParams) ? route : `${route}?${queryParams}`;
+  return isEmpty(queryString) ? route : `${route}?${queryString}`;
 };

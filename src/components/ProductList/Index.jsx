@@ -1,10 +1,15 @@
 import { useState } from "react";
 
+import { buildUrl } from "components/utils/url";
 import { useFetchProducts } from "hooks/reactQuery/useProductsApi";
-import useDebounce from "hooks/useDebounce";
+import useFuncDebounce from "hooks/useFuncDebounce";
+import useQueryParams from "hooks/useQueryParams";
+import { filterNonNull } from "neetocist";
 import { Search } from "neetoicons";
 import { Input, NoData, Pagination } from "neetoui";
-import { isEmpty, without } from "ramda";
+import { isEmpty, mergeLeft, without } from "ramda";
+import { useHistory } from "react-router-dom";
+import routes from "routes";
 
 import { DEFAULT_PAGE_INDEX, DEFAULT_PAGE_SIZE } from "./constants";
 import ProductListItem from "./ProductListItem";
@@ -12,26 +17,12 @@ import ProductListItem from "./ProductListItem";
 import { Header, PageLoader } from "../commons";
 
 const Home = () => {
-  // const [isLoading, setIsLoading] = useState(true);
-  // const [products, setProducts] = useState({});
-  const [searchKey, setSearchKey] = useState("");
   const [cartItems, setCartItems] = useState([]);
-  const debouncedSearchKey = useDebounce(searchKey);
-  const [currentPage, setCurrentPage] = useState(DEFAULT_PAGE_INDEX);
+  const history = useHistory();
+  const queryParams = useQueryParams();
+  const { page, pageSize, searchTerm = "" } = queryParams;
 
-  // const fetchProducts = async () => {
-  //   try {
-  //     const { products } = await productsApi.fetch({
-  //       searchTerm: debouncedSearchKey,
-  //     });
-  //     // console.log(products);
-  //     setProducts(products);
-  //   } catch (error) {
-  //     console.log("An error occurred:", error);
-  //   } finally {
-  //     setIsLoading(false);
-  //   }
-  // };
+  const [searchKey, setSearchKey] = useState(searchTerm);
 
   const toggleIsInCart = slug => {
     setCartItems(prevCartItems =>
@@ -42,17 +33,31 @@ const Home = () => {
   };
 
   const productParams = {
-    searchTerm: debouncedSearchKey,
-    page: currentPage,
-    pageSize: DEFAULT_PAGE_SIZE,
+    searchTerm,
+    page: Number(page) || DEFAULT_PAGE_INDEX,
+    pageSize: Number(pageSize) || DEFAULT_PAGE_SIZE,
   };
 
   const { data: { products = [], totalProductsCount } = {}, isLoading } =
     useFetchProducts(productParams);
 
-  // useEffect(() => {
-  //   fetchProducts();
-  // }, [debouncedSearchKey]);
+  const handlePageNavigation = page =>
+    history.replace(
+      buildUrl(
+        routes.products.index,
+        mergeLeft({ page, pageSize: DEFAULT_PAGE_SIZE }, queryParams)
+      )
+    );
+
+  const updateQueryParams = useFuncDebounce(value => {
+    const params = {
+      page: DEFAULT_PAGE_INDEX,
+      pageSize: DEFAULT_PAGE_SIZE,
+      searchTerm: value || null,
+    };
+
+    history.replace(buildUrl(routes.products.index, filterNonNull(params)));
+  });
 
   if (isLoading) {
     return <PageLoader />;
@@ -71,9 +76,9 @@ const Home = () => {
             prefix={<Search />}
             type="search"
             value={searchKey}
-            onChange={event => {
-              setSearchKey(event.target.value);
-              setCurrentPage(DEFAULT_PAGE_INDEX);
+            onChange={({ target: { value } }) => {
+              updateQueryParams(value);
+              setSearchKey(value);
             }}
           />
         }
@@ -95,9 +100,9 @@ const Home = () => {
       <div className="mb-10 self-end pb-5">
         <Pagination
           count={totalProductsCount}
-          navigate={page => setCurrentPage(page)}
-          pageNo={currentPage || DEFAULT_PAGE_INDEX}
-          pageSize={DEFAULT_PAGE_SIZE}
+          navigate={handlePageNavigation}
+          pageNo={Number(page) || DEFAULT_PAGE_INDEX}
+          pageSize={Number(pageSize) || DEFAULT_PAGE_SIZE}
         />
       </div>
     </div>
