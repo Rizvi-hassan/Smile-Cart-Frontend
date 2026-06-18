@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from "react";
+import React, { useTransition } from "react";
 
-import productsApi from "apis/products";
 import { Header, PageLoader } from "components/commons";
 import { MRP, OFFER_PRICE } from "components/constants";
 import { cartTotalOf } from "components/utils";
 import withTitle from "components/utils/withTitle";
-import { NoData, Toastr } from "neetoui";
+import { useFetchCartProducts } from "hooks/reactQuery/useProductsApi";
+import { NoData } from "neetoui";
 import { isEmpty, keys } from "ramda";
 import i18n from "src/common/i18n";
 import useCartItemsStore from "stores/useCartItemsStore";
@@ -15,48 +15,13 @@ import ProductCard from "./ProductCard";
 // import { cartTotalOf } from "components/utils";
 
 const Cart = () => {
-  const { cartItems, setSelectedQuantity } = useCartItemsStore.pick();
-  const slugs = keys(cartItems);
+  const { t } = useTransition();
+  const slugs = useCartItemsStore(store => keys(store.cartItems));
 
-  const [products, setProducts] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const { data: products = [], isLoading } = useFetchCartProducts(slugs);
 
   const totalMrp = cartTotalOf(products, MRP);
   const totalOfferPrice = cartTotalOf(products, OFFER_PRICE);
-
-  const fetchCartProducts = async () => {
-    try {
-      const responses = await Promise.all(
-        slugs.map(slug => productsApi.show(slug))
-      );
-
-      console.log(responses);
-      setProducts(responses);
-
-      responses.forEach(({ availableQuantity, name, slug }) => {
-        if (availableQuantity >= cartItems[slug]) return;
-
-        setSelectedQuantity(slug, availableQuantity);
-        if (availableQuantity === 0) {
-          Toastr.error(
-            `${name} is no longer available and has been removed from cart`,
-            {
-              autoClose: 2000,
-            }
-          );
-          // setProducts(previousProducts => without([slug], previousProducts));
-        }
-      });
-    } catch (error) {
-      console.error("An error occurred:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchCartProducts();
-  }, [cartItems]);
 
   if (isLoading) {
     return <PageLoader />;
@@ -65,9 +30,9 @@ const Cart = () => {
   if (isEmpty(products)) {
     return (
       <>
-        <Header title="My Cart" />
+        <Header title={t("cart.title")} />
         <div className="flex h-screen items-center justify-center">
-          <NoData title="Your cart is empty!" />
+          <NoData title={t("cart.empty")} />
         </div>
       </>
     );
