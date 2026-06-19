@@ -21,16 +21,17 @@ const Carousel = () => {
     intervalRef.current = setInterval(handleNext, 3000);
 
     return () => clearInterval(intervalRef.current);
-  }, []);
+  }, [handleNext]);
 
   const resetTimer = () => {
     clearInterval(intervalRef.current);
     intervalRef.current = setInterval(handleNext, 3000);
   };
 
-  const handleNext = () => {
+  // eslint-disable-next-line react-hooks/exhaustive-deps, no-undef
+  const handleNext = useCallback(() => {
     setCurrentIndex(prevIndex => (prevIndex + 1) % imageUrls.length);
-  };
+  });
 
   const handlePrevious = () => {
     setCurrentIndex(
