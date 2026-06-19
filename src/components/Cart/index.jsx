@@ -1,13 +1,14 @@
-import React, { useTransition } from "react";
+import React from "react";
 
 import { Header, PageLoader } from "components/commons";
 import { MRP, OFFER_PRICE } from "components/constants";
 import { cartTotalOf } from "components/utils";
 import withTitle from "components/utils/withTitle";
 import { useFetchCartProducts } from "hooks/reactQuery/useProductsApi";
+import i18n from "i18next";
 import { NoData } from "neetoui";
 import { isEmpty, keys } from "ramda";
-import i18n from "src/common/i18n";
+import { useTranslation } from "react-i18next";
 import useCartItemsStore from "stores/useCartItemsStore";
 
 import PriceCard from "./PriceCard";
@@ -15,7 +16,7 @@ import ProductCard from "./ProductCard";
 // import { cartTotalOf } from "components/utils";
 
 const Cart = () => {
-  const { t } = useTransition();
+  const { t } = useTranslation();
   const slugs = useCartItemsStore(store => keys(store.cartItems));
 
   const { data: products = [], isLoading } = useFetchCartProducts(slugs);
@@ -57,4 +58,5 @@ const Cart = () => {
   );
 };
 
-export default withTitle(Cart, i18n.t("title"));
+// have to debug the i18n issue - it is not resolving to the corresponding pateTitle.
+export default withTitle(Cart, i18n.t("cart.title"));
