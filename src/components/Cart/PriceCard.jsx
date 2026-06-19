@@ -1,4 +1,4 @@
-import React from "react";
+import React, { memo } from "react";
 
 import classNames from "classnames";
 import { Button, Typography } from "neetoui";
@@ -63,4 +63,4 @@ const PriceCard = ({ totalMrp, totalOfferPrice }) => {
   );
 };
 
-export default PriceCard;
+export default memo(PriceCard);

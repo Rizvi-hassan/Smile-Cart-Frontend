@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { memo, useState } from "react";
 
 import ProductQuantity from "components/commons/ProductQuantity";
 import { Delete } from "neetoicons";
@@ -55,4 +55,4 @@ const ProductCard = ({
   );
 };
 
-export default ProductCard;
+export default memo(ProductCard);

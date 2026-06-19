@@ -9,13 +9,13 @@ const Product = ({ name, imageUrl, offerPrice, slug }) => {
 
   return (
     <div className="mt-3 flex justify-start">
-      <div className="neeto-ui-rounded neeto-ui-border-gray-500 relative border">
+      <div className="neeto-ui-rounded neeto-ui-border-gray-500 relative w-1/6 border">
         <img
           alt={name}
-          className="neeto-ui-rounded"
-          height={60}
+          className="neeto-ui-rounded h-full w-full object-contain"
+          // height={60}
           src={imageUrl}
-          width={60}
+          // width={60}
         />
         <div className="absolute right-0 top-0 -mr-2 -mt-2">
           <Tag className="w-2" label={selectedQuantity} type="solid" />
